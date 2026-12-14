@@ -2032,3 +2032,32 @@ class WordStartRelevanceTests(TestCase):
             ),
             1,
         )
+
+
+class ShortPatentQueryStopwordTests(TestCase):
+    """Short patent queries must skip stop words like 'of' and 'for'."""
+
+    def test_short_patent_queries_skip_stopwords(self):
+        from academic_agent.source_pipeline import _queries
+
+        harmonic = _queries("Domestic production of harmonic reducers for industrial robots")[
+            "patent"
+        ]
+        self.assertIn(
+            "Domestic production harmonic reducers site:patents.google.com/patent",
+            harmonic,
+        )
+        self.assertIn(
+            "Domestic production harmonic reducers site:patentscope.wipo.int",
+            harmonic,
+        )
+
+        sodium = _queries("Hard carbon anode materials for sodium-ion batteries")["patent"]
+        self.assertIn(
+            "Hard carbon anode materials site:patents.google.com/patent",
+            sodium,
+        )
+        self.assertIn(
+            "Hard carbon anode materials site:patentscope.wipo.int",
+            sodium,
+        )
